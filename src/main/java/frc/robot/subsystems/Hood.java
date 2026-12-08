@@ -1,40 +1,29 @@
 package frc.robot.subsystems;
-
-import edu.wpi.first.math.MathUtil;
-
-// import com.ctre.phoenix6.hardware.CANdi;
-// import com.ctre.phoenix6.sim.CANdiSimState;
-
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.Servo;
 import edu.wpi.first.wpilibj.simulation.PWMSim;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-// import edu.wpi.first.wpilibj.Notifier;
 
 public class Hood extends SubsystemBase {
-    
-    
-    
-    //private CANdi CANDi= new CANdi(Constants.MotorIDs.CANDiId); 
+     
     private Servo hood1 = new Servo(Constants.MotorIDs.hoodID1);
     private Servo hood2 = new Servo(Constants.MotorIDs.hoodID2);
     private PIDController pid = new PIDController(Constants.PIDConstants.hoodP, Constants.PIDConstants.hoodI, Constants.PIDConstants.hoodD);
 
     private PWMSim hood1Sim = new PWMSim(Constants.MotorIDs.hoodID1);
     private double CorrectedSetpoint;
-   // private CANdiSimState CANdiSim = new CANdiSimState(CANDi);
 
     // private static final double kSimLoopPeriod = 0.002; // 2 ms
     // private Notifier simNotifier = null;
     // private double lastSimTime = 0.0;
     public Hood(){
-        //hood1.addFollower(hood2);
         
     }
     public void setSpeed(double speed){
         //hood1.set(speed);
+        //
        
     }
 

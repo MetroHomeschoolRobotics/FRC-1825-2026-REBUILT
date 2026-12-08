@@ -6,14 +6,10 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
-// import java.util.logging.Logger;
-
-import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
-
 import choreo.auto.AutoChooser;
 import choreo.auto.AutoFactory;
-// import choreo.auto.AutoRoutine;
 
+import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -22,15 +18,11 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
-//import edu.wpi.first.math.filter.SlewRateLimiter;
 
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-// import edu.wpi.first.math.geometry.Pose2d;
-// import edu.wpi.first.wpilibj2.command.InstantCommand;
-// import edu.wpi.first.wpilibj2.command.RunCommand;
 
 import frc.robot.commands.AutoSetInterpolatedShooterRPM;
 import frc.robot.commands.ChangeTurretMode;
@@ -45,7 +37,6 @@ import frc.robot.commands.RetractIntake;
 import frc.robot.commands.RunFullIndexing;
 import frc.robot.commands.RunIntake;
 import frc.robot.commands.RunIntakeBackwards;
-import frc.robot.commands.SetHoodAngle;
 import frc.robot.commands.SetInterpolatedShooterRPM;
 import frc.robot.commands.SetInterpolatedShooterRPMSOTM;
 import frc.robot.commands.SetShooterRPM;
@@ -56,9 +47,7 @@ import frc.robot.subsystems.Indexer;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Turret;
-// import frc.robot.commands.PointToHub;
-// import frc.robot.commands.SetTurretAngle;
-// import frc.robot.commands.directdriveturrret;
+
 public class RobotContainer {
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
@@ -80,8 +69,9 @@ public class RobotContainer {
     public final Shooter shooter = new Shooter();
     public final Hood hood = new Hood();
 
-    public final IncrementTurretAngle incrementTurretAngle = new IncrementTurretAngle(turret, manipulatorXbox);
-    //public final directdriveturrret incrementTurretAngle = new directdriveturrret(turret, manipulatorXbox);//IncrementTurretAngle(turret, manipulatorXbox);
+    // Would really be better to pass one particular axis instead of the entire controller (I think as a double supplier)
+    public final IncrementTurretAngle incrementTurretAngle = new IncrementTurretAngle(turret, manipulatorXbox); 
+    // At one point we set the turret angle to the controller position, but this code increments by the controller position
     public final IncrementShooterRPM incrementShooterRPM = new IncrementShooterRPM(shooter, manipulatorXbox);
     private final AutoChooser autoChooser = new AutoChooser();
     private final AutoFactory autoFactory;
@@ -115,9 +105,6 @@ public class RobotContainer {
         );
 
         driverXbox.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        // driverXbox.b().whileTrue(drivetrain.applyRequest(() ->
-        //     point.withModuleDirection(new Rotation2d(-driverXbox.getLeftY(), -driverXbox.getLeftX()))
-        // ));
         
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
@@ -126,19 +113,6 @@ public class RobotContainer {
         driverXbox.start().and(driverXbox.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
         driverXbox.start().and(driverXbox.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
         
-
-        // Reset the field-centric heading on left bumper press.
-        // driverXbox.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-        // driverXbox.rightBumper().whileTrue(new SetShooterRPM(shooter, 3000));
-        // drivetrain.registerTelemetry(logger::telemeterize);
-        // driverXbox.y().whileTrue( drivetrain.driveToPose(new Pose2d(0,0,new Rotation2d(0)),2, 2,180,360));
-        // driverXbox.x().onTrue(new SetTurretAngle(turret, 200));
-        // driverXbox.y().whileTrue(new SetInterpolatedShooterRPM(drivetrain, shooter));
-        // driverXbox.a().whileTrue(new SetTurretAngle(turret, 170));
-        // manipulatorXbox.a().whileTrue(new RunIntake(intake));
-        // manipulatorXbox.b().whileTrue(new SetShooterRPM(shooter, 0));
-        // manipulatorXbox.leftStick().whileTrue(new SetTurretAngle(turret,manipulatorXbox.getLeftX()*180));
-        // manipulatorXbox.y().whileTrue(new SetHoodAngle(hood, 50));
         
         driverXbox.y().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
@@ -192,7 +166,8 @@ public class RobotContainer {
     }
     public void startUp(){
         hood.setSetpointJoystick(Constants.Setpoints.defaultHoodAngle);
-        turret.setPID(169);//default angle 
+        turret.setPID(169); //default angle 
+        // This sets the angle that the turret always goes to on first enable.
         shooter.setRPM(0);
     }
     public void periodic() {

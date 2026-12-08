@@ -84,8 +84,11 @@ public class Shooter extends SubsystemBase{
         double targetHoodAngle = HoodAngleInterpolation.get(distToHub);
         return targetHoodAngle;
     }
-    //This method should really live in the hood subsystem
-    //Feel free to move if you want to
+    // This method "getInterpolatedHoodAngle"
+    // should really live in the hood subsystem
+    // Feel free to move if you want to
+    // The shooter subsystem should really just have a method
+    // that gives the "distToHub" variable
 
     
     public void setSpeed(double speed){
@@ -115,9 +118,6 @@ public class Shooter extends SubsystemBase{
     }
    
     public void periodic(){
-        //double output = pid.calculate(getRPM());
-        //setSpeed(output);
-        // double output = pid.getSetpoint()/6000;
         double output = feedforward.calculate(desiredVelocity)+pid.calculate(getRPM(), desiredVelocity);
         setSpeed(output);
         SmartDashboard.putNumber("ShooterRPM", getRPM());
