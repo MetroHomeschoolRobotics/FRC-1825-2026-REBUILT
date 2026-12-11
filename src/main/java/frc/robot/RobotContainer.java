@@ -45,6 +45,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Hood;
 import frc.robot.subsystems.Indexer;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.IntakeWheels;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Turret;
 
@@ -68,6 +69,7 @@ public class RobotContainer {
     public final Indexer indexer = new Indexer();
     public final Shooter shooter = new Shooter();
     public final Hood hood = new Hood();
+    public final IntakeWheels intakeWheels = new IntakeWheels();
 
     // Would really be better to pass one particular axis instead of the entire controller (I think as a double supplier)
     public final IncrementTurretAngle incrementTurretAngle = new IncrementTurretAngle(turret, manipulatorXbox); 
@@ -79,7 +81,7 @@ public class RobotContainer {
     private  Autos autos;
        public RobotContainer() {
         autoFactory = drivetrain.createAutoFactory();
-        autos = new Autos(autoFactory, turret, hood, intake, indexer, shooter, drivetrain);
+        autos = new Autos(autoFactory, turret, hood, intake, intakeWheels, indexer, shooter, drivetrain);
          createAutoChooser();
         configureBindings();
         
@@ -121,14 +123,14 @@ public class RobotContainer {
         // Starts the turret and hood tracking the hub       
         manipulatorXbox.a().whileTrue(new ChangeTurretMode(drivetrain, Constants.TurretMode.HUB).andThen(new SetInterpolatedShooterRPM(drivetrain,shooter, hood))); 
         // Starts the turret and hood tracking the alliance wall
-        manipulatorXbox.x().whileTrue(new RunIntakeBackwards(intake));
+        manipulatorXbox.x().whileTrue(new RunIntakeBackwards(intakeWheels));
         manipulatorXbox.b().whileTrue(new ChangeTurretMode(drivetrain, Constants.TurretMode.NEUTRAL));
        
         manipulatorXbox.povRight().whileTrue(new ChangeTurretMode(drivetrain, Constants.TurretMode.HUBSOTM)
         .andThen(new SetInterpolatedShooterRPMSOTM(drivetrain,shooter, hood))
         .alongWith(new SequentialCommandGroup(Commands.waitSeconds(0.7),new RunFullIndexing(indexer))));
 
-        manipulatorXbox.rightBumper().whileTrue(new RunIntake(intake));
+        manipulatorXbox.rightBumper().whileTrue(new RunIntake(intakeWheels));
         
         //interpolation setter that never ends
         //Spins up the shooter to shooter into the hub, but doesn't run the indexer

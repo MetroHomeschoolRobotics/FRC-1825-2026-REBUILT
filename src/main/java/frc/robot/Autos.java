@@ -21,6 +21,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Hood;
 import frc.robot.subsystems.Indexer;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.IntakeWheels;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Turret;
 
@@ -29,16 +30,18 @@ public class Autos {
     private Turret turret;
     private Hood hood;
     private Intake intake;
+    private IntakeWheels intakeWheels;
     private Indexer indexer;
     private Shooter shooter;
     private CommandSwerveDrivetrain drivetrain;
     final private SwerveRequest idle = new SwerveRequest.ApplyFieldSpeeds().withSpeeds(new ChassisSpeeds(0, 0, 0));
         
-    public Autos(AutoFactory _factory,Turret _turret, Hood _hood, Intake _intake,Indexer _indexer,Shooter _shooter,CommandSwerveDrivetrain _drivetrain){
+    public Autos(AutoFactory _factory,Turret _turret, Hood _hood, Intake _intake, IntakeWheels _intakeWheels, Indexer _indexer,Shooter _shooter,CommandSwerveDrivetrain _drivetrain){
         factory = _factory;
         turret = _turret;
         hood = _hood;
         intake = _intake;
+        intakeWheels = _intakeWheels;
         indexer =_indexer;
         shooter = _shooter;
         drivetrain = _drivetrain;
@@ -51,7 +54,7 @@ public class Autos {
 
         routine.active().onTrue(startToShoot.resetOdometry()
         .andThen(startToShoot.cmd())
-        .andThen(new ParallelDeadlineGroup(shootToDepot.cmd(),new SequentialCommandGroup(new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.5)),new RunIntake(intake))))
+        .andThen(new ParallelDeadlineGroup(shootToDepot.cmd(),new SequentialCommandGroup(new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.5)),new RunIntake(intakeWheels))))
         .andThen(new SequentialCommandGroup(new ChangeTurretMode(drivetrain, TurretMode.HUB),new SetInterpolatedShooterRPM(drivetrain, shooter, hood)))
         .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),Commands.waitSeconds(5)))
             .andThen(new SetShooterRPM(shooter,0))
@@ -74,11 +77,11 @@ public class Autos {
         //final SwerveRequest idle = new SwerveRequest.ApplyFieldSpeeds().withSpeeds(new ChassisSpeeds(0, 0, 0));
         routine.active().onTrue(
                   startToMid.resetOdometry().andThen(startToMid.cmd())
-                  .alongWith(new SequentialCommandGroup(Commands.waitSeconds(1.5),new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.3))),new ParallelRaceGroup(Commands.waitSeconds(2.2),new RunIntake(intake)))
+                  .alongWith(new SequentialCommandGroup(Commands.waitSeconds(1.5),new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.3))),new ParallelRaceGroup(Commands.waitSeconds(2.2),new RunIntake(intakeWheels)))
                   .andThen(midToShoot.cmd()).alongWith(new ChangeTurretMode(drivetrain,TurretMode.HUB))
                   .andThen(drivetrain.applyRequest(()->idle))
                   .andThen(new SequentialCommandGroup(new SetInterpolatedShooterRPM(drivetrain,shooter, hood),Commands.waitSeconds(1.5)))
-                  .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),new RunIntake(intake), Commands.waitSeconds(4)))
+                  .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),new RunIntake(intakeWheels), Commands.waitSeconds(4)))
                   .andThen(new SetShooterRPM(shooter, 0))
             // andThen(new ParallelDeadlineGroup(startToMid.cmd(),new SequentialCommandGroup(new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.5)),new RunIntake(intake))))
             // .andThen(midToShoot.cmd())
@@ -99,14 +102,14 @@ public class Autos {
         routine.active().onTrue(
             
             startToMid.resetOdometry().
-            andThen(new ParallelDeadlineGroup(startToMid.cmd(),new SequentialCommandGroup(new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.5)),new RunIntake(intake))))
+            andThen(new ParallelDeadlineGroup(startToMid.cmd(),new SequentialCommandGroup(new ParallelRaceGroup(new DeployIntake(intake),Commands.waitSeconds(0.5)),new RunIntake(intakeWheels))))
             .andThen(midToShoot.cmd())
            .andThen(new ParallelRaceGroup(drivetrain.applyRequest(()->idle),Commands.waitSeconds(0.02)))
             .andThen(new SequentialCommandGroup(new ChangeTurretMode(drivetrain, TurretMode.HUB),new SetInterpolatedShooterRPM(drivetrain, shooter, hood)))
             .andThen(Commands.waitSeconds(1))
          
             .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),Commands.waitSeconds(2.5))).andThen(new SetShooterRPM(shooter,0))
-            .andThen(startToMid.cmd()).alongWith(new RunIntake(intake))
+            .andThen(startToMid.cmd()).alongWith(new RunIntake(intakeWheels))
             .andThen(drivetrain.applyRequest(()->idle))
 
             //startToMid.resetOdometry().andThen(startToMid.cmd()).andThen(midToShoot.cmd()).andThen(drivetrain.applyRequest(()->idle))
@@ -126,7 +129,7 @@ public class Autos {
             .andThen(new ParallelRaceGroup(new SetInterpolatedShooterRPM(drivetrain,shooter, hood),Commands.waitSeconds(2)))
             .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),Commands.waitSeconds(5)))
             .andThen(new SetShooterRPM(shooter, 0))
-            .andThen(new ParallelDeadlineGroup(shootingToDepot.cmd(), new SequentialCommandGroup(Commands.waitSeconds(2),new RunIntake(intake))))
+            .andThen(new ParallelDeadlineGroup(shootingToDepot.cmd(), new SequentialCommandGroup(Commands.waitSeconds(2),new RunIntake(intakeWheels))))
             .andThen(drivetrain.applyRequest(()->idle))
             .andThen(new SetInterpolatedShooterRPM(drivetrain, shooter, hood))
             .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),Commands.waitSeconds(5)))
@@ -148,7 +151,7 @@ public class Autos {
             .andThen(new ParallelRaceGroup(new SetInterpolatedShooterRPM(drivetrain,shooter, hood),Commands.waitSeconds(2)))
             .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),Commands.waitSeconds(5)))
             .andThen(new SetShooterRPM(shooter, 0))
-            .andThen(new ParallelDeadlineGroup(shootingToDepot.cmd(), new SequentialCommandGroup(Commands.waitSeconds(2),new RunIntake(intake))))
+            .andThen(new ParallelDeadlineGroup(shootingToDepot.cmd(), new SequentialCommandGroup(Commands.waitSeconds(2),new RunIntake(intakeWheels))))
             .andThen(new SetInterpolatedShooterRPM(drivetrain, shooter, hood))
             .andThen(new ParallelRaceGroup(new RunFullIndexing(indexer),Commands.waitSeconds(5)))
             .andThen(new SetShooterRPM(shooter, 0))
